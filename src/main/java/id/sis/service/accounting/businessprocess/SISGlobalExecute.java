@@ -374,82 +374,86 @@ public class SISGlobalExecute {
 	        List<Field61> listTrans = mt940.getField61();
 	        System.out.println(listTrans.size());
 	        for (Field61 transaction : listTrans) {
-	    		count += 1;
-	            String transactionDate = transaction.getDate();
-	            String transactionAmount = transaction.getAmount().replace(",", "");
-	            String debitCreditMark = transaction.getDebitCreditMark();
-	            
-	            String desc = listDesc.get(count-1).replace("'", "''");
-	            Timestamp ts = SISUtil.getDateyyMMdd(transactionDate);
-	            BigDecimal amt = SISUtil.getBigDecimal(transactionAmount);
-	            if (isScale) {
-	            	amt = amt.movePointLeft(2).setScale(2);	
-	            }
-	        	if (debitCreditMark.equalsIgnoreCase("D")) {
-	        		amt = amt.negate();
-	        	}
-	        	
-	        	//cek existing data
-	        	String sql = 
-	        			"select "
-	        			+ "	value "
-	        			+ "from sis_mt940 m "
-	        			+ "where m.ad_client_id = "+sisApiProperties.getAd_client_id()+" "
-	        			+ "and m.accountno = '"+accountNo+"' "
-	        			+ "and to_char(m.datedoc,'YYMMDD') = '"+transactionDate+"' "
-	        			+ "and m.amt = "+amt+" "
-	        			+ "and m.description = '"+desc+"' "
-	        			+ "fetch first 1 rows only "
-	        	        ;
-	        	String docExists = "";
-	    		List<Map<String, Object>> resultList = source.queryForList(sql);
-	    		if (!resultList.isEmpty()) {
-	    			for (Map<String, Object> map: resultList) {
-	    				docExists = (String)map.get("value");
-	    				break;
-	    			}
-	    		}
-	    		if (!SISUtil.cekIsNull(docExists)) {
-	    			throw new Exception("Value "+docExists +" already create with same criteria!");
-	    		}
-	    		
-	    		//generate temp
-	    		String value = u.getRefNoTime()+SISUtil.addZero(count, 4);
-	    		int sis_mt940_id = u.getNextSysID("SIS_MT940");
-	    		sql = "insert into sis_mt940 ( ";
-	    		for (int i = 0; i < colTemp.size(); i++) {
-	    			if (i > 0) {
-	    				sql += ",";
-	    			}
-	    			sql += colTemp.get(i);
-	    		}
-	    		sql += ") values (";
-	    		for (int i = 0; i < colTemp.size(); i++) {
-	    			if (i > 0) {
-	    				sql += ",";
-	    			}
-	    			sql += "?";
-	    		}
-				sql += ") ";
-	            int rowsAffected = source.update(
-	                    sql, 
-	                    sisApiProperties.getAd_client_id(), 
-	                    sisApiProperties.getAd_org_id(), 
-	                    "Y",
-	                    now,
-	                    now,
-	                    userID,
-	                    userID,
-	                    sis_mt940_id,
-	                    UUID.randomUUID(),
-	                    value,
-	                    value,
-	                    accountNo,
-	                    amt,
-	                    ts,
-	                    desc
-	                );
-	            listBSID.add(sis_mt940_id);
+	        	try {
+		    		count += 1;
+		            String transactionDate = transaction.getDate();
+		            String transactionAmount = transaction.getAmount().replace(",", "");
+		            String debitCreditMark = transaction.getDebitCreditMark();
+		            
+		            String desc = listDesc.get(count-1).replace("'", "''");
+		            Timestamp ts = SISUtil.getDateyyMMdd(transactionDate);
+		            BigDecimal amt = SISUtil.getBigDecimal(transactionAmount);
+		            if (isScale) {
+		            	amt = amt.movePointLeft(2).setScale(2);	
+		            }
+		        	if (debitCreditMark.equalsIgnoreCase("D")) {
+		        		amt = amt.negate();
+		        	}
+		        	
+		        	//cek existing data
+		        	String sql = 
+		        			"select "
+		        			+ "	value "
+		        			+ "from sis_mt940 m "
+		        			+ "where m.ad_client_id = "+sisApiProperties.getAd_client_id()+" "
+		        			+ "and m.accountno = '"+accountNo+"' "
+		        			+ "and to_char(m.datedoc,'YYMMDD') = '"+transactionDate+"' "
+		        			+ "and m.amt = "+amt+" "
+		        			+ "and m.description = '"+desc+"' "
+		        			+ "fetch first 1 rows only "
+		        	        ;
+		        	String docExists = "";
+		    		List<Map<String, Object>> resultList = source.queryForList(sql);
+		    		if (!resultList.isEmpty()) {
+		    			for (Map<String, Object> map: resultList) {
+		    				docExists = (String)map.get("value");
+		    				break;
+		    			}
+		    		}
+		    		if (!SISUtil.cekIsNull(docExists)) {
+		    			throw new Exception("Value "+docExists +" already create with same criteria!");
+		    		}
+		    		
+		    		//generate temp
+		    		String value = u.getRefNoTime()+SISUtil.addZero(count, 4);
+		    		int sis_mt940_id = u.getNextSysID("SIS_MT940");
+		    		sql = "insert into sis_mt940 ( ";
+		    		for (int i = 0; i < colTemp.size(); i++) {
+		    			if (i > 0) {
+		    				sql += ",";
+		    			}
+		    			sql += colTemp.get(i);
+		    		}
+		    		sql += ") values (";
+		    		for (int i = 0; i < colTemp.size(); i++) {
+		    			if (i > 0) {
+		    				sql += ",";
+		    			}
+		    			sql += "?";
+		    		}
+					sql += ") ";
+		            int rowsAffected = source.update(
+		                    sql, 
+		                    sisApiProperties.getAd_client_id(), 
+		                    sisApiProperties.getAd_org_id(), 
+		                    "Y",
+		                    now,
+		                    now,
+		                    userID,
+		                    userID,
+		                    sis_mt940_id,
+		                    UUID.randomUUID(),
+		                    value,
+		                    value,
+		                    accountNo,
+		                    amt,
+		                    ts,
+		                    desc
+		                );
+		            listBSID.add(sis_mt940_id);
+	        	} catch (Exception e) {
+					System.out.println("Error: "+e.getMessage());
+				}
 	        }
         }
         return listBSID;
