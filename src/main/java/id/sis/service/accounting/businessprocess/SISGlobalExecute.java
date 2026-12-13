@@ -380,7 +380,8 @@ public class SISGlobalExecute {
 		            String transactionAmount = transaction.getAmount().replace(",", "");
 		            String debitCreditMark = transaction.getDebitCreditMark();
 		            
-		            String desc = listDesc.get(count-1).replace("'", "''");
+		            String descOri = listDesc.get(count-1);
+		            String desc = descOri.replace("'", "''");
 		            Timestamp ts = SISUtil.getDateyyMMdd(transactionDate);
 		            BigDecimal amt = SISUtil.getBigDecimal(transactionAmount);
 		            if (isScale) {
@@ -448,7 +449,7 @@ public class SISGlobalExecute {
 		                    accountNo,
 		                    amt,
 		                    ts,
-		                    desc
+		                    descOri
 		                );
 		            listBSID.add(sis_mt940_id);
 	        	} catch (Exception e) {
