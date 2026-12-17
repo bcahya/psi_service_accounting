@@ -812,7 +812,9 @@ public class SISGlobalExecute {
         	    "docstatus",
         	    "docaction",
         	    "processed",
-        	    "rate"
+        	    "rate",
+				"sis_bankfrom_id",
+				"sis_bankto_id"
         	);
     	
 		List<FleetTransaction> listFleet = SIS_FleetReportParser.parse(Path.of(filePath));
@@ -836,7 +838,8 @@ public class SISGlobalExecute {
 	        String dates = SISUtil.getStringDate(fleet.getTimestamp());
 	        String datetimes = SISUtil.getStringDashFromTimeStampTime(fleet.getTimestamp());
 	        String desc = fleet.getTerminal();
-	        
+			int bankFromID = u.getIntFromObject("c_bankaccount", "c_bankaccount_id", "c_bank_id", baFromID, true);
+			int bankToID = u.getIntFromObject("c_bankaccount", "c_bankaccount_id", "c_bank_id", c_bankaccount_id, true);
 	        //cek existing data
         	String sql = 
         			"select "
@@ -906,7 +909,9 @@ public class SISGlobalExecute {
                     "DR",
                     "CO",
                     "N",
-                    0
+                    0,
+					bankFromID,
+					bankToID
                 );
             listBSID.add(c_banktransfer_id);
         	count +=1;
